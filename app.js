@@ -19,39 +19,70 @@ const iconMap = {
 const seedEntries = [
   {
     id: "seed-1",
-    title: "奶油泡芙和晚风",
-    date: "2026-05-31",
-    tag: "日常",
-    body: "晚饭后在路边慢慢走，风很轻，手里的泡芙还热着。",
-    art: "cake",
-    createdAt: Date.parse("2026-05-31T20:30:00"),
+    title: "711-巧克力雪糕",
+    date: "2026-05-29",
+    tag: "小田必吃榜",
+    createdAt: Date.parse("2026-05-29T20:30:00"),
   },
   {
     id: "seed-2",
-    title: "午后睡觉的猫",
-    date: "2026-05-30",
-    tag: "照片",
-    body: "窗边很安静，猫猫把自己卷成一个小团，像在认真睡午觉。",
-    imageUrl: svgDataUri(miniArtSvg("photo")),
-    createdAt: Date.parse("2026-05-30T15:10:00"),
+    title: "橙子便利店-茉莉花味蛋糕",
+    date: "2026-05-29",
+    tag: "小田必吃榜",
+    createdAt: Date.parse("2026-05-29T20:20:00"),
   },
   {
     id: "seed-3",
-    title: "雨天的小狗散步",
+    title: "橙子便利店-海盐奥利奥蛋糕",
     date: "2026-05-29",
-    tag: "纪念",
-    body: "下雨的时候，便利店门口多停了一会儿，听雨点打在伞上。",
-    art: "dog",
-    createdAt: Date.parse("2026-05-29T19:50:00"),
+    tag: "小田必吃榜",
+    createdAt: Date.parse("2026-05-29T20:10:00"),
   },
   {
     id: "seed-4",
-    title: "把照片洗出来了",
-    date: "2026-05-27",
-    tag: "碎碎念",
-    body: "有些时刻放在手机里会变薄，洗成纸以后却会变厚一点。翻到的时候，心里会安静下来。",
-    imageUrl: svgDataUri(miniArtSvg("bundle")),
-    createdAt: Date.parse("2026-05-27T21:15:00"),
+    title: "星巴克-红颜草莓星冰乐（少糖）",
+    date: "2026-05-30",
+    tag: "小田必吃榜",
+    createdAt: Date.parse("2026-05-30T20:00:00"),
+  },
+  {
+    id: "seed-5",
+    title: "小区猫猫",
+    date: "2026-05-30",
+    tag: "小田摄影集",
+    imageUrl: "./img/茉莉小猫.jpg",
+    createdAt: Date.parse("2026-05-30T15:10:00"),
+  },
+  {
+    id: "seed-6",
+    title: "看 小田美照 读后感1000字",
+    date: "2026-05-31",
+    tag: "松松小作文",
+    body: "在路上，广告之后更精彩",
+    createdAt: Date.parse("2026-05-31T19:50:00"),
+  },
+  {
+    id: "seed-7",
+    title: "薛记-红薯条",
+    date: "2026-05-30",
+    tag: "小田必吃榜",
+    createdAt: Date.parse("2026-05-30T20:00:00"),
+  },
+  {
+    id: "seed-8",
+    title: "围巾小猫",
+    date: "2026-05-31",
+    tag: "小田摄影集",
+    imageUrl: "./img/围巾小猫.jpg",
+    createdAt: Date.parse("2026-05-30T15:10:00"),
+  },
+    {
+    id: "seed-9",
+    title: "玫瑰帅狗",
+    date: "2026-05-29",
+    tag: "小田摄影集",
+    imageUrl: "./img/玫瑰帅狗.jpg",
+    createdAt: Date.parse("2026-05-29T15:10:00"),
   },
 ];
 
@@ -102,10 +133,10 @@ function cacheElements() {
 
 function bindEvents() {
   els.gateForm.addEventListener("submit", handleUnlock);
-  els.lockButton.addEventListener("click", lockSite);
-  els.entryForm.addEventListener("submit", handleEntrySubmit);
+  els.lockButton?.addEventListener("click", lockSite);
+  els.entryForm?.addEventListener("submit", handleEntrySubmit);
   els.entryList.addEventListener("click", handleEntryListClick);
-  els.filterGroup.addEventListener("click", handleFilterClick);
+  els.filterGroup?.addEventListener("click", handleFilterClick);
 }
 
 function hydrateScenes() {
@@ -122,7 +153,7 @@ function hydrateFormDefaults() {
 
 function render() {
   const entries = sortEntries([...state.customEntries, ...seedEntries]);
-  const filtered = state.filter === "all" ? entries : entries.filter((entry) => entry.tag === state.filter);
+  const filtered = state.filter === "all" ? entries : entries.filter((entry) => normalizeTag(entry.tag) === state.filter);
 
   renderEntries(filtered);
   renderStats(entries);
@@ -144,10 +175,11 @@ function renderEntries(entries) {
 }
 
 function renderEntry(entry) {
-  const art = entry.art || tagToArt(entry.tag);
-  const media = entry.imageUrl
-    ? `<div class="entry__media"><img src="${escapeAttr(sanitizeImageUrl(entry.imageUrl))}" alt="${escapeAttr(entry.title)}" loading="lazy" /></div>`
-    : `<div class="entry__media">${miniArtSvg(art)}</div>`;
+  const imageUrl = sanitizeImageUrl(entry.imageUrl);
+  const media = imageUrl
+    ? `<div class="entry__media"><img src="${escapeAttr(imageUrl)}" alt="${escapeAttr(entry.title)}" loading="lazy" /></div>`
+    : "";
+  const body = normalizeTag(entry.tag) === "松松小作文" && entry.body ? `<p class="entry__body">${formatBody(entry.body)}</p>` : "";
 
   const deleteButton =
     entry.source === "custom"
@@ -155,7 +187,7 @@ function renderEntry(entry) {
       : "";
 
   return `
-    <article class="entry" data-entry-id="${escapeAttr(entry.id)}">
+    <article class="entry${media ? "" : " entry--no-media"}" data-entry-id="${escapeAttr(entry.id)}">
       <div class="entry__content">
         <div class="entry__meta">
           <div class="entry__meta-left">
@@ -165,7 +197,7 @@ function renderEntry(entry) {
           ${deleteButton}
         </div>
         <h3 class="entry__title">${escapeHtml(entry.title)}</h3>
-        <p class="entry__body">${formatBody(entry.body)}</p>
+        ${body}
       </div>
       ${media}
     </article>
@@ -173,12 +205,16 @@ function renderEntry(entry) {
 }
 
 function renderStats(entries) {
+  if (!els.statTotal || !els.statLocal || !els.statImage) return;
+
   els.statTotal.textContent = String(entries.length);
   els.statLocal.textContent = String(state.customEntries.length);
   els.statImage.textContent = String(entries.filter((entry) => Boolean(entry.imageUrl)).length);
 }
 
 function renderFilterState() {
+  if (!els.filterGroup) return;
+
   els.filterGroup.querySelectorAll(".segment").forEach((button) => {
     button.classList.toggle("is-active", button.dataset.filter === state.filter);
   });
@@ -212,13 +248,17 @@ function handleUnlock(event) {
 function showApp() {
   els.gate.hidden = true;
   els.app.hidden = false;
-  els.lockStatus.textContent = "已解锁";
+  if (els.lockStatus) {
+    els.lockStatus.textContent = "已解锁";
+  }
 }
 
 function showGate() {
   els.gate.hidden = false;
   els.app.hidden = true;
-  els.lockStatus.textContent = "已上锁";
+  if (els.lockStatus) {
+    els.lockStatus.textContent = "已上锁";
+  }
   window.requestAnimationFrame(() => {
     els.passwordInput.focus();
   });
@@ -313,7 +353,10 @@ function saveCustomEntries(entries) {
 
 function loadFilter() {
   const value = storageGet(FILTER_KEY);
-  return ["all", "日常", "照片", "纪念", "碎碎念"].includes(value) ? value : "all";
+  if (value === "吃的") return "小田必吃榜";
+  if (value === "照片") return "小田摄影集";
+  if (value === "文章") return "松松小作文";
+  return ["all", "小田必吃榜", "小田摄影集", "松松小作文"].includes(value) ? value : "all";
 }
 
 function sortEntries(entries) {
@@ -327,20 +370,22 @@ function sortEntries(entries) {
 
 function tagToArt(tag) {
   switch (normalizeTag(tag)) {
-    case "照片":
-      return "photo";
-    case "纪念":
-      return "bundle";
-    case "碎碎念":
+    case "小田必吃榜":
       return "cake";
-    case "日常":
+    case "小田摄影集":
+      return "photo";
+    case "松松小作文":
+      return "bundle";
     default:
       return "cat";
   }
 }
 
 function normalizeTag(tag) {
-  return ["日常", "照片", "纪念", "碎碎念"].includes(tag) ? tag : "日常";
+  if (tag === "吃的") return "小田必吃榜";
+  if (tag === "照片") return "小田摄影集";
+  if (tag === "文章") return "松松小作文";
+  return ["小田必吃榜", "小田摄影集", "松松小作文"].includes(tag) ? tag : "小田必吃榜";
 }
 
 function validDate(value) {

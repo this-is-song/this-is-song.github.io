@@ -146,6 +146,7 @@ img {
 }
 
 .feed {
+  grid-column: 1 / -1;
   display: grid;
   gap: 12px;
   align-content: start;
@@ -385,6 +386,10 @@ textarea:focus {
   border-radius: var(--radius);
   background: var(--surface);
   box-shadow: var(--shadow);
+}
+
+.entry--no-media {
+  grid-template-columns: 1fr;
 }
 
 .entry__content {
