@@ -495,7 +495,7 @@ textarea:focus {
   border: 1px solid var(--border);
   background: var(--surface);
   box-shadow: 0 28px 60px rgba(79, 58, 46, 0.16);
-  align-items: start;
+  align-items: center;
 }
 
 .gate__art {

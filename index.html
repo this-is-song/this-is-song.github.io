@@ -45,7 +45,7 @@
     <div id="app" class="app" hidden>
       <header class="topbar">
         <div class="topbar__copy">
-          <h1>🐱🐶☀️🌸 小田小站 🍩🧁🍰🍧</h1>
+          <h1>🐱🐶☀️ 小田小站 🍩🧁🍰</h1>
         </div>
         <div class="topbar__actions">
           <span class="status-pill">松松制造</span>
@@ -66,105 +66,19 @@
         <section class="feed">
           <div class="section-head">
             <div>
-              <p class="eyebrow">记录</p>
-              <h2>最近的片段</h2>
+              <h2>📒 松松的笔记</h2>
             </div>
             <div id="filter-group" class="segmented" role="tablist" aria-label="筛选记录">
               <button type="button" class="segment is-active" data-filter="all">全部</button>
-              <button type="button" class="segment" data-filter="日常">日常</button>
-              <button type="button" class="segment" data-filter="照片">照片</button>
-              <button type="button" class="segment" data-filter="纪念">纪念</button>
-              <button type="button" class="segment" data-filter="碎碎念">碎碎念</button>
+              <button type="button" class="segment" data-filter="吃的">小田必吃榜</button>
+              <button type="button" class="segment" data-filter="照片">小田摄影集</button>
+              <button type="button" class="segment" data-filter="文章">松松小作文</button>
             </div>
           </div>
           <p id="entry-count" class="section-note"></p>
           <div id="entry-list" class="entry-list"></div>
         </section>
 
-        <aside class="sidebar">
-          <section class="tool-panel">
-            <div class="section-head">
-              <div>
-                <p class="eyebrow">新记录</p>
-                <h2>写一条</h2>
-              </div>
-            </div>
-            <form id="entry-form" class="form-stack">
-              <label class="field field--stack">
-                <span>标题</span>
-                <input id="entry-title" type="text" maxlength="60" placeholder="今天的小标题" />
-              </label>
-              <div class="field-row">
-                <label class="field field--stack">
-                  <span>日期</span>
-                  <input id="entry-date" type="date" />
-                </label>
-                <label class="field field--stack">
-                  <span>分类</span>
-                  <select id="entry-tag">
-                    <option>日常</option>
-                    <option>照片</option>
-                    <option>纪念</option>
-                    <option>碎碎念</option>
-                  </select>
-                </label>
-              </div>
-              <label class="field field--stack">
-                <span>内容</span>
-                <textarea
-                  id="entry-body"
-                  rows="7"
-                  maxlength="2000"
-                  placeholder="写一点今天的事，或者一小段想说的话"
-                ></textarea>
-              </label>
-              <label class="field field--stack">
-                <span>图片地址</span>
-                <input
-                  id="entry-image"
-                  type="url"
-                  maxlength="1000"
-                  placeholder="可填相对路径、外链或 data: 图片"
-                />
-              </label>
-              <button class="button button--primary" type="submit">
-                <span class="button__icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M12 5v14"></path>
-                    <path d="M5 12h14"></path>
-                  </svg>
-                </span>
-                <span>保存到本地</span>
-              </button>
-            </form>
-            <p id="composer-message" class="message" aria-live="polite"></p>
-          </section>
-
-          <section class="tool-panel">
-            <div class="section-head">
-              <div>
-                <p class="eyebrow">小档案</p>
-                <h2>页面状态</h2>
-              </div>
-            </div>
-            <div class="stats-grid">
-              <div class="stat">
-                <strong id="stat-total">0</strong>
-                <span>总记录</span>
-              </div>
-              <div class="stat">
-                <strong id="stat-local">0</strong>
-                <span>本地新增</span>
-              </div>
-              <div class="stat">
-                <strong id="stat-image">0</strong>
-                <span>带图片</span>
-              </div>
-            </div>
-            <p class="note">
-              内容只会保存在这台设备里。要换口令，改 `app.js` 顶部那一行。
-            </p>
-          </section>
         </aside>
       </main>
     </div>
