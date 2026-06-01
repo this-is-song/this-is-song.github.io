@@ -16,75 +16,87 @@ const iconMap = {
   `,
 };
 
-const seedEntries = [
+const seedEntries = normalizeSeedEntries([
   {
-    id: "seed-1",
-    title: "711-巧克力雪糕",
-    date: "2026-05-29",
-    tag: "小田必吃榜",
-    createdAt: Date.parse("2026-05-29T20:30:00"),
-  },
-  {
-    id: "seed-2",
-    title: "橙子便利店-茉莉花味蛋糕",
-    date: "2026-05-29",
-    tag: "小田必吃榜",
-    createdAt: Date.parse("2026-05-29T20:20:00"),
-  },
-  {
-    id: "seed-3",
     title: "橙子便利店-海盐奥利奥蛋糕",
-    date: "2026-05-29",
     tag: "小田必吃榜",
-    createdAt: Date.parse("2026-05-29T20:10:00"),
+    createdAt: "2026-05-29T20:25:00",
   },
   {
-    id: "seed-4",
+    title: "橙子便利店-茉莉花味蛋糕",
+    tag: "小田必吃榜",
+    createdAt: "2026-05-29T20:26:00",
+  },
+  {
+    title: "711-巧克力雪糕",
+    tag: "小田必吃榜",
+    createdAt: "2026-05-29T20:27:00",
+  },
+  {
     title: "星巴克-红颜草莓星冰乐（少糖）",
-    date: "2026-05-30",
     tag: "小田必吃榜",
-    createdAt: Date.parse("2026-05-30T20:00:00"),
+    createdAt: "2026-05-30T14:33:00",
   },
   {
-    id: "seed-5",
-    title: "小区猫猫",
-    date: "2026-05-30",
-    tag: "小田摄影集",
-    imageUrl: "./img/茉莉小猫.jpg",
-    createdAt: Date.parse("2026-05-30T15:10:00"),
-  },
-  {
-    id: "seed-6",
-    title: "看 小田美照 读后感1000字",
-    date: "2026-05-31",
-    tag: "松松小作文",
-    body: "在路上，广告之后更精彩",
-    createdAt: Date.parse("2026-05-31T19:50:00"),
-  },
-  {
-    id: "seed-7",
     title: "薛记-红薯条",
-    date: "2026-05-30",
     tag: "小田必吃榜",
-    createdAt: Date.parse("2026-05-30T20:00:00"),
+    createdAt: "2026-05-30T14:50:00",
   },
   {
-    id: "seed-8",
-    title: "围巾小猫",
-    date: "2026-05-31",
-    tag: "小田摄影集",
-    imageUrl: "./img/围巾小猫.jpg",
-    createdAt: Date.parse("2026-05-30T15:10:00"),
+    title: "不在淄博的好吃烧烤",
+    tag: "小田必吃榜",
+    createdAt: "2026-05-31T18:01:00",
   },
-    {
-    id: "seed-9",
+  {
     title: "玫瑰帅狗",
-    date: "2026-05-29",
     tag: "小田摄影集",
     imageUrl: "./img/玫瑰帅狗.jpg",
-    createdAt: Date.parse("2026-05-29T15:10:00"),
+    createdAt: "2026-05-29T19:22:00",
   },
-];
+  {
+    title: "小区小猫",
+    tag: "小田摄影集",
+    imageUrl: "./img/小区小猫.jpg",
+    createdAt: "2026-05-29T19:38:00",
+  },
+  {
+    title: "大大蒲公英",
+    tag: "小田摄影集",
+    imageUrl: "./img/大大蒲公英.jpg",
+    createdAt: "2026-05-30T19:38:00",
+  },
+  {
+    title: "帅狗",
+    tag: "小田摄影集",
+    imageUrl: "./img/帅狗.jpg",
+    createdAt: "2026-05-30T15:31:00",
+  },
+  {
+    title: "茉莉小猫",
+    tag: "小田摄影集",
+    imageUrl: "./img/茉莉小猫.jpg",
+    createdAt: "2026-05-30T15:32:00",
+  },
+  {
+    title: "围巾小猫",
+    tag: "小田摄影集",
+    imageUrl: "./img/围巾小猫.jpg",
+    createdAt: "2026-05-30T15:33:00",
+  },
+  {
+    title: "看 小田美照 读后感1000字",
+    tag: "松松小作文",
+    body: "在路上，广告之后更精彩",
+    createdAt: "2026-05-31T19:50:00",
+  },
+  {
+    title: "小田喜欢阳光向日葵",
+    tag: "松松小作文",
+    body: "码住",
+    createdAt: "2026-06-01T19:50:00",
+  },
+
+]);
 
 const state = {
   filter: loadFilter(),
@@ -172,6 +184,25 @@ function renderEntries(entries) {
   }
 
   els.entryList.innerHTML = entries.map(renderEntry).join("");
+}
+
+function normalizeSeedEntries(entries) {
+  return entries.map((entry, index) => {
+    const createdAt = parseEntryTime(entry.createdAt);
+
+    return {
+      ...entry,
+      id: entry.id || makeSeedId(entry, index),
+      tag: normalizeTag(entry.tag),
+      date: entry.date || dateValueFromTimestamp(createdAt),
+      imageUrl: sanitizeImageUrl(entry.imageUrl || ""),
+      createdAt,
+    };
+  });
+}
+
+function makeSeedId(entry, index) {
+  return `seed-${index + 1}-${hashString(`${entry.tag}|${entry.title}|${entry.createdAt}`)}`;
 }
 
 function renderEntry(entry) {
@@ -331,17 +362,21 @@ function loadCustomEntries() {
     if (!Array.isArray(parsed)) return [];
     return parsed
       .filter((entry) => entry && typeof entry.title === "string" && typeof entry.body === "string")
-      .map((entry) => ({
-        id: String(entry.id || `custom-${Date.now()}`),
-        title: entry.title,
-        body: entry.body,
-        tag: normalizeTag(entry.tag),
-        date: validDate(entry.date) ? entry.date : todayValue(),
-        imageUrl: sanitizeImageUrl(entry.imageUrl || ""),
-        art: tagToArt(normalizeTag(entry.tag)),
-        createdAt: Number(entry.createdAt) || Date.now(),
-        source: "custom",
-      }));
+      .map((entry) => {
+        const createdAt = parseEntryTime(entry.createdAt);
+
+        return {
+          id: String(entry.id || `custom-${Date.now()}`),
+          title: entry.title,
+          body: entry.body,
+          tag: normalizeTag(entry.tag),
+          date: validDate(entry.date) ? entry.date : dateValueFromTimestamp(createdAt),
+          imageUrl: sanitizeImageUrl(entry.imageUrl || ""),
+          art: tagToArt(normalizeTag(entry.tag)),
+          createdAt,
+          source: "custom",
+        };
+      });
   } catch {
     return [];
   }
@@ -361,10 +396,7 @@ function loadFilter() {
 
 function sortEntries(entries) {
   return entries.sort((a, b) => {
-    const dateA = validDate(a.date) ? new Date(`${a.date}T00:00:00`).getTime() : 0;
-    const dateB = validDate(b.date) ? new Date(`${b.date}T00:00:00`).getTime() : 0;
-    if (dateB !== dateA) return dateB - dateA;
-    return (b.createdAt || 0) - (a.createdAt || 0);
+    return parseEntryTime(b.createdAt) - parseEntryTime(a.createdAt);
   });
 }
 
@@ -390,6 +422,26 @@ function normalizeTag(tag) {
 
 function validDate(value) {
   return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
+}
+
+function parseEntryTime(value) {
+  const timestamp = typeof value === "number" ? value : Date.parse(String(value || ""));
+  return Number.isFinite(timestamp) ? timestamp : Date.now();
+}
+
+function dateValueFromTimestamp(timestamp) {
+  const date = new Date(timestamp);
+  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+  return local.toISOString().slice(0, 10);
+}
+
+function hashString(value) {
+  let hash = 0;
+  for (const char of String(value)) {
+    hash = (hash << 5) - hash + char.charCodeAt(0);
+    hash |= 0;
+  }
+  return Math.abs(hash).toString(36);
 }
 
 function todayValue() {
